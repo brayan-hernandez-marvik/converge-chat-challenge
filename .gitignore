@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+.Python
+.env
+venv/
+.env.local
+.env.*.local
+
+# Node
+node_modules/
+build/
+dist/
+.tmp/
+.yarn/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Coverage / Reports
+.coverage
+htmlcov/
+pytest_cache/
+
+# Docker
+*.pid

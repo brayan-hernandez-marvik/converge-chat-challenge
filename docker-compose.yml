@@ -1,0 +1,80 @@
+version: "3.9"
+
+services:
+  user-db:
+    image: postgres:15
+    container_name: converge-user-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: user_service
+      POSTGRES_USER: user_service
+      POSTGRES_PASSWORD: user_service
+    ports:
+      - "5433:5432"
+    volumes:
+      - user-db-data:/var/lib/postgresql/data
+
+  chat-db:
+    image: postgres:15
+    container_name: converge-chat-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: chat_service
+      POSTGRES_USER: chat_service
+      POSTGRES_PASSWORD: chat_service
+    ports:
+      - "5434:5432"
+    volumes:
+      - chat-db-data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    container_name: converge-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  user-service:
+    build:
+      context: ./backend/user-service
+    container_name: converge-user-service
+    depends_on:
+      - user-db
+    environment:
+      USER_SERVICE_DATABASE_URL: postgresql+asyncpg://user_service:user_service@user-db:5432/user_service
+    ports:
+      - "8001:8000"
+
+  chat-service:
+    build:
+      context: ./backend/chat-service
+    container_name: converge-chat-service
+    depends_on:
+      - chat-db
+      - redis
+    environment:
+      CHAT_SERVICE_DATABASE_URL: postgresql+asyncpg://chat_service:chat_service@chat-db:5432/chat_service
+      CHAT_SERVICE_REDIS_URL: redis://redis:6379/0
+    ports:
+      - "8002:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: converge-frontend
+    depends_on:
+      - user-service
+      - chat-service
+    environment:
+      VITE_USER_HTTP_URL: http://localhost:8001/graphql
+      VITE_CHAT_HTTP_URL: http://localhost:8002/graphql
+      VITE_CHAT_WS_URL: ws://localhost:8002/graphql
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/usr/src/app
+      - /usr/src/app/node_modules
+
+volumes:
+  user-db-data:
+  chat-db-data:
