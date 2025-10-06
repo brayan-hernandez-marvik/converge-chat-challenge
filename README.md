@@ -2,6 +2,13 @@
 
 A scalable real-time chat system implemented with Python microservices (FastAPI + Strawberry GraphQL) and a React + Apollo Client frontend. Real-time message delivery is handled with GraphQL subscriptions and Redis Pub/Sub to support multiple chat-service replicas.
 
+## Live Demo
+
+
+https://github.com/user-attachments/assets/8e112929-0705-4d70-a8a1-38f3d78b69e7
+
+
+
 ## Architecture Overview
 
 - **User Service** (`backend/user-service`)
@@ -155,4 +162,6 @@ frontend/
   Dockerfile
 ```
 
-Enjoy hacking on Converge Chat! 🚀
+
+
+
